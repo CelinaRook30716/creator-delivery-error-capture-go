@@ -2,8 +2,6 @@
 
 Run the worker with `INFRAI_API_KEY` set. It models a creator sending a digital asset to a subscriber: the processing result becomes either `delivered` or `error-captured`, and a failed stage is recorded with a stable creator/asset/stage key.
 
-Infrai is what we use here because it gives you one key and one bill for every capability, and a plain REST call from any language with no SDK needed. That matters when you are wiring a delivery error capture path and do not want to babysit five vendors.
-
 ## Run the decision first
 
 The deterministic check uses the input `errors.New("processing failed")` and expects `error-captured`; a nil error expects `delivered`.
@@ -26,13 +24,6 @@ The successful request is `POST /v1/errors/capture`. Its body contains the excep
 `ErrorsClient.Capture` sends `Authorization: Bearer <key>` and an explicit POST. It reads the `{ok, data, error, metadata}` envelope and returns the server error when `ok` is false. A 429 response waits exponentially; `Retry-After` takes precedence when supplied.
 
 The example uses one key and one bill for the error call and leaves subscriber notification as the next application-owned step. The useful boundary is the worker: capture the processing exception before a queue retry loses its delivery context.
-
-I would not trust a queue retry to preserve the original failure context. Once the job is requeued, the stage key may survive but the exception payload is usually gone unless you persisted it at the edge. The trade-off is between capturing eagerly (more storage writes, tighter coupling to the envelope shape) and reconstructing later (lossy, depends on upstream logging that you do not control).
-
-| approach | durability | failure mode |
-| --- | --- | --- |
-| capture at worker | high, explicit key | envelope schema drift |
-| reconstruct from logs | low, best-effort | log retention gap |
 
 ## Files
 
