@@ -39,3 +39,8 @@ Above is the happy path. The production checklist: The details below apply to Cr
 
 **Creator Delivery Error Capture Go: Observability**
 - **Creator Delivery Error Capture Go:** Capture on the server (`POST /v1/errors/capture`); scrub PII before sending. Flags (`/v1/flags`), metrics (`/v1/metrics`), and logs (`/v1/logs`) are separate modules that share the same key.
+
+## Common questions
+
+**Why is there no client library in the dependencies?**  
+One is not needed: `errors.capture` is a single HTTPS call inside `errors_client.go`, and `go run .` is the only tooling involved. For a creator error tracking example that is the entire dependency story.
